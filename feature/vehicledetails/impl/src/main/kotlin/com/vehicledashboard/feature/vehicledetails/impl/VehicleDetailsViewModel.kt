@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -57,7 +58,10 @@ class VehicleDetailsViewModel @AssistedInject constructor(
                     else -> VehicleDetailsUiState.Loading
                 }
             }
-            when (val result = vehicleRepository.refreshVehicleDetails(vehicleId)) {
+            val result = vehicleRepository.refreshVehicleDetails(vehicleId)
+            // The server can answer before the saved details have been read.
+            vehicleRepository.getVehicleDetails(vehicleId).first()?.let(::showDetails)
+            when (result) {
                 is Result.Success -> finishRefresh(isOutdated = false)
                 is Result.Error -> showError(result.error)
             }
@@ -71,8 +75,6 @@ class VehicleDetailsViewModel @AssistedInject constructor(
                 else -> VehicleDetailsUiState.Success(
                     details = details,
                     isRefreshing = refreshJob?.isActive == true,
-                    // The refresh can fail before the saved data has been read.
-                    isOutdated = state is VehicleDetailsUiState.Error,
                 )
             }
         }

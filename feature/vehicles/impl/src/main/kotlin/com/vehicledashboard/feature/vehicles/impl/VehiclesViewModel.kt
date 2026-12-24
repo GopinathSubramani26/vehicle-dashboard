@@ -62,11 +62,12 @@ class VehiclesViewModel @Inject constructor(
                     else -> VehiclesUiState.Loading
                 }
             }
-            when (val result = vehicleRepository.refreshVehicles()) {
-                is Result.Success -> {
-                    showVehicles(getSortedVehicles().first())
-                    finishRefresh(isOutdated = false)
-                }
+            val result = vehicleRepository.refreshVehicles()
+            // The server can answer before the saved vehicles have been read.
+            val vehicles = getSortedVehicles().first()
+            if (vehicles.isNotEmpty() || result is Result.Success) showVehicles(vehicles)
+            when (result) {
+                is Result.Success -> finishRefresh(isOutdated = false)
                 is Result.Error -> showError(result.error)
             }
         }
@@ -79,8 +80,6 @@ class VehiclesViewModel @Inject constructor(
                 else -> VehiclesUiState.Success(
                     vehicles = vehicles,
                     isRefreshing = refreshJob?.isActive == true,
-                    // The refresh can fail before the saved data has been read.
-                    isOutdated = state is VehiclesUiState.Error,
                 )
             }
         }

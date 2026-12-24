@@ -72,12 +72,14 @@ class VehicleDetailsViewModelTest {
     }
 
     @Test
-    fun savedDetails_replaceErrorOfFasterRefresh() = runTest {
+    fun refreshFailsBeforeSavedDetailsAreRead_neverShowsErrorScreen() = runTest {
+        repository.savedDetails.value = details
+        repository.savedDataDelayMillis = 100
         repository.detailsResult = Result.Error(DataError.NoInternet)
         val viewModel = VehicleDetailsViewModel(repository, "1")
 
-        repository.savedDetails.value = details
-
+        assertEquals(VehicleDetailsUiState.Loading, viewModel.uiState.value)
+        testScheduler.advanceUntilIdle()
         assertEquals(
             VehicleDetailsUiState.Success(details, isOutdated = true),
             viewModel.uiState.value,

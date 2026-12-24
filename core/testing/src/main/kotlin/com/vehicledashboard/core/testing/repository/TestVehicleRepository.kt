@@ -9,6 +9,7 @@ import com.vehicledashboard.core.model.VehicleDetails
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.onStart
 
 /**
  * A repository whose saved data and server answers are set by the test.
@@ -20,14 +21,17 @@ class TestVehicleRepository : VehicleRepository {
     var vehiclesResult: Result<List<Vehicle>> = Result.Error(DataError.Unknown)
     var detailsResult: Result<VehicleDetails> = Result.Error(DataError.Unknown)
     var responseDelayMillis = 0L
+    var savedDataDelayMillis = 0L
 
     var refreshCount = 0
         private set
     val requestedVehicleIds = mutableListOf<String>()
 
-    override val vehicles: Flow<List<Vehicle>> = savedVehicles
+    override val vehicles: Flow<List<Vehicle>> =
+        savedVehicles.onStart { delay(savedDataDelayMillis) }
 
-    override fun getVehicleDetails(id: String): Flow<VehicleDetails?> = savedDetails
+    override fun getVehicleDetails(id: String): Flow<VehicleDetails?> =
+        savedDetails.onStart { delay(savedDataDelayMillis) }
 
     override suspend fun refreshVehicles(): Result<Unit> {
         refreshCount++
