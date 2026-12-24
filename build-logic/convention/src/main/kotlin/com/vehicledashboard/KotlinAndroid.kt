@@ -35,5 +35,4 @@ internal fun Project.configureKotlinJvm() {
 
 private fun KotlinJvmCompilerOptions.configureCommonOptions() {
     jvmTarget = JvmTarget.JVM_11
-    freeCompilerArgs.add("-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi")
 }
