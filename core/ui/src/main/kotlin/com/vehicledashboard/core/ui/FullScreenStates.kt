@@ -23,6 +23,19 @@ fun LoadingState(modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * Tells the user that the shown data could not be refreshed.
+ */
+@Composable
+fun SavedDataNote(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.core_ui_saved_data),
+        modifier = modifier,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
 @Composable
 fun MessageState(
     message: String,

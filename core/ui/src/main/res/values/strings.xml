@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="core_ui_retry">Try again</string>
+    <string name="core_ui_saved_data">Showing saved data, which may be out of date.</string>
     <string name="core_ui_no_data">No data</string>
     <string name="core_ui_percent">%1$d%%</string>
     <string name="core_ui_kilometers">%1$d km</string>

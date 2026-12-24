@@ -38,6 +38,7 @@ import com.vehicledashboard.core.ui.LoadingState
 import com.vehicledashboard.core.ui.MessageState
 import com.vehicledashboard.core.ui.ObserveEffects
 import com.vehicledashboard.core.ui.Reading
+import com.vehicledashboard.core.ui.SavedDataNote
 import com.vehicledashboard.core.ui.batteryText
 import com.vehicledashboard.core.ui.kilometersText
 import com.vehicledashboard.core.ui.messageRes
@@ -126,14 +127,14 @@ private fun VehicleDetailsScreen(
                 onRefresh = onRefresh,
                 modifier = modifier,
             ) {
-                DetailsContent(uiState.details)
+                DetailsContent(details = uiState.details, isOutdated = uiState.isOutdated)
             }
         }
     }
 }
 
 @Composable
-private fun DetailsContent(details: VehicleDetails) {
+private fun DetailsContent(details: VehicleDetails, isOutdated: Boolean) {
     val vehicle = details.vehicle
     Column(
         modifier = Modifier
@@ -153,6 +154,7 @@ private fun DetailsContent(details: VehicleDetails) {
             }
             ConnectivityLabel(vehicle.connectivity)
         }
+        if (isOutdated) SavedDataNote()
         if (vehicle.connectivity == ConnectivityStatus.Offline) {
             Text(
                 text = stringResource(R.string.feature_vehicledetails_impl_offline),

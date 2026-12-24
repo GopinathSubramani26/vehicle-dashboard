@@ -36,6 +36,7 @@ import com.vehicledashboard.core.ui.LoadingState
 import com.vehicledashboard.core.ui.MessageState
 import com.vehicledashboard.core.ui.ObserveEffects
 import com.vehicledashboard.core.ui.Reading
+import com.vehicledashboard.core.ui.SavedDataNote
 import com.vehicledashboard.core.ui.batteryText
 import com.vehicledashboard.core.ui.kilometersText
 import com.vehicledashboard.core.ui.messageRes
@@ -102,6 +103,7 @@ private fun VehiclesScreen(
                 } else {
                     VehicleList(
                         vehicles = uiState.vehicles,
+                        isOutdated = uiState.isOutdated,
                         onVehicleClick = { onIntent(VehiclesIntent.OpenVehicle(it)) },
                     )
                 }
@@ -111,12 +113,19 @@ private fun VehiclesScreen(
 }
 
 @Composable
-private fun VehicleList(vehicles: List<Vehicle>, onVehicleClick: (String) -> Unit) {
+private fun VehicleList(
+    vehicles: List<Vehicle>,
+    isOutdated: Boolean,
+    onVehicleClick: (String) -> Unit,
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (isOutdated) {
+            item { SavedDataNote() }
+        }
         items(vehicles, key = { it.id }) { vehicle ->
             VehicleCard(vehicle = vehicle, onClick = { onVehicleClick(vehicle.id) })
         }
