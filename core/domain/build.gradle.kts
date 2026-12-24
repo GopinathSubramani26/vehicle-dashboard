@@ -1,5 +1,9 @@
 plugins {
-    alias(libs.plugins.vehicledashboard.jvm.library)
+    alias(libs.plugins.vehicledashboard.android.library)
+}
+
+android {
+    namespace = "com.vehicledashboard.core.domain"
 }
 
 dependencies {

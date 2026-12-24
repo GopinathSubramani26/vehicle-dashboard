@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -21,7 +22,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class VehiclesViewModel @Inject constructor(
-    getSortedVehicles: GetSortedVehiclesUseCase,
+    private val getSortedVehicles: GetSortedVehiclesUseCase,
     private val vehicleRepository: VehicleRepository,
 ) : ViewModel() {
 
@@ -35,7 +36,11 @@ class VehiclesViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            getSortedVehicles().collect(::showVehicles)
+            getSortedVehicles().collect { vehicles ->
+                // Nothing saved yet does not mean that there are no vehicles.
+                val isLoaded = _uiState.value is VehiclesUiState.Success
+                if (vehicles.isNotEmpty() || isLoaded) showVehicles(vehicles)
+            }
         }
         refresh()
     }
@@ -57,20 +62,37 @@ class VehiclesViewModel @Inject constructor(
                     else -> VehiclesUiState.Loading
                 }
             }
-            val result = vehicleRepository.refreshVehicles()
-            if (result is Result.Error) showError(result.error)
-            _uiState.update { state ->
-                if (state is VehiclesUiState.Success) state.copy(isRefreshing = false) else state
+            when (val result = vehicleRepository.refreshVehicles()) {
+                is Result.Success -> {
+                    showVehicles(getSortedVehicles().first())
+                    finishRefresh(isOutdated = false)
+                }
+                is Result.Error -> showError(result.error)
             }
         }
     }
 
     private fun showVehicles(vehicles: List<Vehicle>) {
         _uiState.update { state ->
-            VehiclesUiState.Success(
-                vehicles = vehicles,
-                isRefreshing = (state as? VehiclesUiState.Success)?.isRefreshing ?: false,
-            )
+            when (state) {
+                is VehiclesUiState.Success -> state.copy(vehicles = vehicles)
+                else -> VehiclesUiState.Success(
+                    vehicles = vehicles,
+                    isRefreshing = refreshJob?.isActive == true,
+                    // The refresh can fail before the saved data has been read.
+                    isOutdated = state is VehiclesUiState.Error,
+                )
+            }
+        }
+    }
+
+    private fun finishRefresh(isOutdated: Boolean) {
+        _uiState.update { state ->
+            when (state) {
+                is VehiclesUiState.Success ->
+                    state.copy(isRefreshing = false, isOutdated = isOutdated)
+                else -> state
+            }
         }
     }
 
@@ -79,6 +101,7 @@ class VehiclesViewModel @Inject constructor(
      */
     private fun showError(error: DataError) {
         if (_uiState.value is VehiclesUiState.Success) {
+            finishRefresh(isOutdated = true)
             _effects.trySend(VehiclesEffect.ShowRefreshError(error))
         } else {
             _uiState.value = VehiclesUiState.Error(error)

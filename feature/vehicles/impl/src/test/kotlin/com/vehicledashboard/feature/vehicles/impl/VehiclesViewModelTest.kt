@@ -53,11 +53,45 @@ class VehiclesViewModelTest {
 
         viewModel.onIntent(VehiclesIntent.Refresh)
 
-        assertEquals(VehiclesUiState.Success(listOf(vehicle)), viewModel.uiState.value)
+        assertEquals(
+            VehiclesUiState.Success(listOf(vehicle), isOutdated = true),
+            viewModel.uiState.value,
+        )
         assertEquals(
             VehiclesEffect.ShowRefreshError(DataError.Timeout),
             viewModel.effects.first(),
         )
+    }
+
+    @Test
+    fun savedVehicles_areShownWhileFirstRefreshRuns() = runTest {
+        repository.savedVehicles.value = listOf(vehicle)
+        repository.responseDelayMillis = 100
+
+        assertEquals(
+            VehiclesUiState.Success(listOf(vehicle), isRefreshing = true),
+            viewModel().uiState.value,
+        )
+    }
+
+    @Test
+    fun savedVehicles_replaceErrorOfFasterRefresh() = runTest {
+        repository.vehiclesResult = Result.Error(DataError.NoInternet)
+        val viewModel = viewModel()
+
+        repository.savedVehicles.value = listOf(vehicle)
+
+        assertEquals(
+            VehiclesUiState.Success(listOf(vehicle), isOutdated = true),
+            viewModel.uiState.value,
+        )
+    }
+
+    @Test
+    fun serverHasNoVehicles_showsEmptyList() = runTest {
+        repository.vehiclesResult = Result.Success(emptyList())
+
+        assertEquals(VehiclesUiState.Success(emptyList()), viewModel().uiState.value)
     }
 
     @Test

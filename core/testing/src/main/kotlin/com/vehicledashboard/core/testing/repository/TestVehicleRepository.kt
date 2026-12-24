@@ -9,13 +9,13 @@ import com.vehicledashboard.core.model.VehicleDetails
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.filterNotNull
 
 /**
- * A repository whose answers are set by the test.
+ * A repository whose saved data and server answers are set by the test.
  */
 class TestVehicleRepository : VehicleRepository {
-    private val loadedVehicles = MutableStateFlow<List<Vehicle>?>(null)
+    val savedVehicles = MutableStateFlow<List<Vehicle>>(emptyList())
+    val savedDetails = MutableStateFlow<VehicleDetails?>(null)
 
     var vehiclesResult: Result<List<Vehicle>> = Result.Error(DataError.Unknown)
     var detailsResult: Result<VehicleDetails> = Result.Error(DataError.Unknown)
@@ -25,17 +25,19 @@ class TestVehicleRepository : VehicleRepository {
         private set
     val requestedVehicleIds = mutableListOf<String>()
 
-    override val vehicles: Flow<List<Vehicle>> = loadedVehicles.filterNotNull()
+    override val vehicles: Flow<List<Vehicle>> = savedVehicles
+
+    override fun getVehicleDetails(id: String): Flow<VehicleDetails?> = savedDetails
 
     override suspend fun refreshVehicles(): Result<Unit> {
         refreshCount++
         delay(responseDelayMillis)
-        return vehiclesResult.map { loadedVehicles.value = it }
+        return vehiclesResult.map { savedVehicles.value = it }
     }
 
-    override suspend fun getVehicleDetails(id: String): Result<VehicleDetails> {
+    override suspend fun refreshVehicleDetails(id: String): Result<Unit> {
         requestedVehicleIds += id
         delay(responseDelayMillis)
-        return detailsResult
+        return detailsResult.map { savedDetails.value = it }
     }
 }

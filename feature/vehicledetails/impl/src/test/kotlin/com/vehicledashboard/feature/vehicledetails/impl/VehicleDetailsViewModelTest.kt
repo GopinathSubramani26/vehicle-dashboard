@@ -61,6 +61,30 @@ class VehicleDetailsViewModelTest {
     }
 
     @Test
+    fun savedDetails_areShownWhenServerCannotBeReached() = runTest {
+        repository.savedDetails.value = details
+        repository.detailsResult = Result.Error(DataError.NoInternet)
+
+        assertEquals(
+            VehicleDetailsUiState.Success(details, isOutdated = true),
+            VehicleDetailsViewModel(repository, "1").uiState.value,
+        )
+    }
+
+    @Test
+    fun savedDetails_replaceErrorOfFasterRefresh() = runTest {
+        repository.detailsResult = Result.Error(DataError.NoInternet)
+        val viewModel = VehicleDetailsViewModel(repository, "1")
+
+        repository.savedDetails.value = details
+
+        assertEquals(
+            VehicleDetailsUiState.Success(details, isOutdated = true),
+            viewModel.uiState.value,
+        )
+    }
+
+    @Test
     fun refreshFails_keepsDetailsAndReportsError() = runTest {
         repository.detailsResult = Result.Success(details)
         val viewModel = VehicleDetailsViewModel(repository, "1")
@@ -68,7 +92,10 @@ class VehicleDetailsViewModelTest {
 
         viewModel.onIntent(VehicleDetailsIntent.Refresh)
 
-        assertEquals(VehicleDetailsUiState.Success(details), viewModel.uiState.value)
+        assertEquals(
+            VehicleDetailsUiState.Success(details, isOutdated = true),
+            viewModel.uiState.value,
+        )
         assertEquals(
             VehicleDetailsEffect.ShowRefreshError(DataError.NoInternet),
             viewModel.effects.first(),

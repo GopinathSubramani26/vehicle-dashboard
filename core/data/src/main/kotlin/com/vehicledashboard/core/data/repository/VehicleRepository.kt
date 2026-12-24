@@ -5,19 +5,22 @@ import com.vehicledashboard.core.model.Vehicle
 import com.vehicledashboard.core.model.VehicleDetails
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * Reads come from the data saved on the device. Refreshing updates that data from the server, and
+ * a failed refresh leaves it unchanged.
+ */
 interface VehicleRepository {
     /**
-     * The last loaded vehicles. Emits nothing until the first successful refresh.
+     * The saved vehicles, which are empty until the first successful refresh.
      */
     val vehicles: Flow<List<Vehicle>>
 
     /**
-     * Loads the vehicles again. On failure, [vehicles] keeps the last loaded ones.
+     * The saved details of one vehicle, or null when they were never loaded.
      */
+    fun getVehicleDetails(id: String): Flow<VehicleDetails?>
+
     suspend fun refreshVehicles(): Result<Unit>
 
-    /**
-     * Loads the details of one vehicle and updates that vehicle in [vehicles].
-     */
-    suspend fun getVehicleDetails(id: String): Result<VehicleDetails>
+    suspend fun refreshVehicleDetails(id: String): Result<Unit>
 }

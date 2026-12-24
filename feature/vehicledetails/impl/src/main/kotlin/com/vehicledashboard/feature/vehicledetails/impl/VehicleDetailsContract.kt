@@ -9,6 +9,8 @@ sealed interface VehicleDetailsUiState {
     data class Success(
         val details: VehicleDetails,
         val isRefreshing: Boolean = false,
+        // True when the last refresh failed, so the shown data is the saved one.
+        val isOutdated: Boolean = false,
     ) : VehicleDetailsUiState
 }
 

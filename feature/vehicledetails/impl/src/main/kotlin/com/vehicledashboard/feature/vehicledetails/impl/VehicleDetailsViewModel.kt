@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.vehicledashboard.core.common.result.DataError
 import com.vehicledashboard.core.common.result.Result
 import com.vehicledashboard.core.data.repository.VehicleRepository
+import com.vehicledashboard.core.model.VehicleDetails
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -34,6 +36,9 @@ class VehicleDetailsViewModel @AssistedInject constructor(
     private var refreshJob: Job? = null
 
     init {
+        viewModelScope.launch {
+            vehicleRepository.getVehicleDetails(vehicleId).filterNotNull().collect(::showDetails)
+        }
         refresh()
     }
 
@@ -52,9 +57,33 @@ class VehicleDetailsViewModel @AssistedInject constructor(
                     else -> VehicleDetailsUiState.Loading
                 }
             }
-            when (val result = vehicleRepository.getVehicleDetails(vehicleId)) {
-                is Result.Success -> _uiState.value = VehicleDetailsUiState.Success(result.data)
+            when (val result = vehicleRepository.refreshVehicleDetails(vehicleId)) {
+                is Result.Success -> finishRefresh(isOutdated = false)
                 is Result.Error -> showError(result.error)
+            }
+        }
+    }
+
+    private fun showDetails(details: VehicleDetails) {
+        _uiState.update { state ->
+            when (state) {
+                is VehicleDetailsUiState.Success -> state.copy(details = details)
+                else -> VehicleDetailsUiState.Success(
+                    details = details,
+                    isRefreshing = refreshJob?.isActive == true,
+                    // The refresh can fail before the saved data has been read.
+                    isOutdated = state is VehicleDetailsUiState.Error,
+                )
+            }
+        }
+    }
+
+    private fun finishRefresh(isOutdated: Boolean) {
+        _uiState.update { state ->
+            when (state) {
+                is VehicleDetailsUiState.Success ->
+                    state.copy(isRefreshing = false, isOutdated = isOutdated)
+                else -> state
             }
         }
     }
@@ -63,9 +92,8 @@ class VehicleDetailsViewModel @AssistedInject constructor(
      * Details that are already shown stay on screen when a refresh fails.
      */
     private fun showError(error: DataError) {
-        val state = _uiState.value
-        if (state is VehicleDetailsUiState.Success) {
-            _uiState.value = state.copy(isRefreshing = false)
+        if (_uiState.value is VehicleDetailsUiState.Success) {
+            finishRefresh(isOutdated = true)
             _effects.trySend(VehicleDetailsEffect.ShowRefreshError(error))
         } else {
             _uiState.value = VehicleDetailsUiState.Error(error)
