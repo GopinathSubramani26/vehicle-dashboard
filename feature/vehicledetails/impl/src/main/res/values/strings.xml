@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_vehicledetails_impl_title">Vehicle details</string>
+    <string name="feature_vehicledetails_impl_back">Back</string>
+    <string name="feature_vehicledetails_impl_refresh">Refresh</string>
+    <string name="feature_vehicledetails_impl_battery">Battery</string>
+    <string name="feature_vehicledetails_impl_range">Estimated range</string>
+    <string name="feature_vehicledetails_impl_speed">Current speed</string>
+    <string name="feature_vehicledetails_impl_odometer">Odometer</string>
+    <string name="feature_vehicledetails_impl_last_updated">Last updated</string>
+    <string name="feature_vehicledetails_impl_speed_value">%1$d km/h</string>
+    <string name="feature_vehicledetails_impl_odometer_value">%1$,.1f km</string>
+    <string name="feature_vehicledetails_impl_offline">This vehicle is offline. These are its last known readings.</string>
+</resources>

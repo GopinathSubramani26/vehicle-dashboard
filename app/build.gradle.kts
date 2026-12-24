@@ -26,7 +26,7 @@ android {
 dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.navigation)
-    implementation(projects.feature.vehicledetails.api)
+    implementation(projects.feature.vehicledetails.impl)
     implementation(projects.feature.vehicles.api)
     implementation(projects.feature.vehicles.impl)
 
