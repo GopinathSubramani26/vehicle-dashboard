@@ -23,6 +23,7 @@ class TestVehicleRepository : VehicleRepository {
 
     var refreshCount = 0
         private set
+    val requestedVehicleIds = mutableListOf<String>()
 
     override val vehicles: Flow<List<Vehicle>> = loadedVehicles.filterNotNull()
 
@@ -33,6 +34,7 @@ class TestVehicleRepository : VehicleRepository {
     }
 
     override suspend fun getVehicleDetails(id: String): Result<VehicleDetails> {
+        requestedVehicleIds += id
         delay(responseDelayMillis)
         return detailsResult
     }
