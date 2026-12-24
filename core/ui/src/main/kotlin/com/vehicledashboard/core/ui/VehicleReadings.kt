@@ -3,7 +3,6 @@ package com.vehicledashboard.core.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,18 +26,6 @@ fun kilometersText(kilometers: Int?): String =
 
 @Composable
 fun noDataText(): String = stringResource(R.string.core_ui_no_data)
-
-@Composable
-fun Reading(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(text = value, style = MaterialTheme.typography.titleMedium)
-    }
-}
 
 @Composable
 fun ConnectivityLabel(status: ConnectivityStatus, modifier: Modifier = Modifier) {
