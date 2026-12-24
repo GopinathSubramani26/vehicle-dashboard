@@ -13,11 +13,8 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.time.Clock
-import java.time.temporal.ChronoUnit
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration
-
-private const val KM_PER_BATTERY_PERCENT = 1.8
 
 /**
  * Answers API requests on the device, so that the app works without a server. Each time the
@@ -62,7 +59,7 @@ internal class MockVehicleInterceptor(
         put("name", name)
         put("model", model)
         put("battery_percent", battery)
-        put("range_km", battery?.let { (it * KM_PER_BATTERY_PERCENT).toInt() })
+        put("range_km", battery?.let { it * fullRangeKm / 100 })
         put("status", status)
     }
 
@@ -71,10 +68,7 @@ internal class MockVehicleInterceptor(
         val refreshes = refreshes()
         put("speed_kmh", batteryPercent?.let { if (isOnline) 24 + (refreshes * 7) % 40 else 0 })
         put("odometer_km", odometerKm?.let { it + refreshes * 0.5 })
-        put(
-            "last_updated",
-            minutesSinceUpdate?.let { clock.instant().minus(it, ChronoUnit.MINUTES).toString() },
-        )
+        put("last_updated", if (isOnline) clock.instant().toString() else lastSeen)
     }
 
     private val MockVehicle.isOnline get() = status == "online"
