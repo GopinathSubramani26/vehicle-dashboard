@@ -4,7 +4,6 @@ import com.vehicledashboard.core.common.result.DataError
 import com.vehicledashboard.core.common.result.Result
 import com.vehicledashboard.core.common.result.map
 import com.vehicledashboard.core.data.model.asEntity
-import com.vehicledashboard.core.data.model.asSummaryEntity
 import com.vehicledashboard.core.data.model.asVehicle
 import com.vehicledashboard.core.data.model.asVehicleDetails
 import com.vehicledashboard.core.database.dao.VehicleDao
@@ -29,7 +28,7 @@ internal class OfflineFirstVehicleRepository @Inject constructor(
     override suspend fun refreshVehicles(): Result<Unit> =
         network.getVehicles().map { networkVehicles ->
             val vehicles = networkVehicles.mapNotNull { it.asVehicle() }.distinctBy { it.id }
-            vehicleDao.replaceSummaries(vehicles.map { it.asSummaryEntity() })
+            vehicleDao.replaceVehicles(vehicles.map { it.asEntity() })
         }
 
     override suspend fun refreshVehicleDetails(id: String): Result<Unit> =
@@ -41,7 +40,7 @@ internal class OfflineFirstVehicleRepository @Inject constructor(
                 if (details == null) {
                     Result.Error(DataError.InvalidData)
                 } else {
-                    vehicleDao.upsertVehicle(details.asEntity())
+                    vehicleDao.saveVehicleDetails(details.asEntity())
                     Result.Success(Unit)
                 }
             }

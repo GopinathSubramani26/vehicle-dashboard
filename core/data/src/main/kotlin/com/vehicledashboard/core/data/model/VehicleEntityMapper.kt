@@ -1,12 +1,12 @@
 package com.vehicledashboard.core.data.model
 
+import com.vehicledashboard.core.database.model.VehicleDetailsEntity
 import com.vehicledashboard.core.database.model.VehicleEntity
-import com.vehicledashboard.core.database.model.VehicleSummaryEntity
 import com.vehicledashboard.core.model.Vehicle
 import com.vehicledashboard.core.model.VehicleDetails
 import java.time.Instant
 
-internal fun Vehicle.asSummaryEntity() = VehicleSummaryEntity(
+internal fun Vehicle.asEntity() = VehicleEntity(
     id = id,
     name = name,
     model = model,
@@ -15,17 +15,11 @@ internal fun Vehicle.asSummaryEntity() = VehicleSummaryEntity(
     connectivity = connectivity,
 )
 
-internal fun VehicleDetails.asEntity() = VehicleEntity(
-    id = vehicle.id,
-    name = vehicle.name,
-    model = vehicle.model,
-    batteryPercent = vehicle.batteryPercent,
-    rangeKm = vehicle.rangeKm,
-    connectivity = vehicle.connectivity,
+internal fun VehicleDetails.asEntity() = VehicleDetailsEntity(
+    vehicle = vehicle.asEntity(),
     speedKmh = speedKmh,
     odometerKm = odometerKm,
     lastUpdatedMillis = lastUpdated?.toEpochMilli(),
-    hasDetails = true,
 )
 
 internal fun VehicleEntity.asVehicle() = Vehicle(
@@ -37,8 +31,8 @@ internal fun VehicleEntity.asVehicle() = Vehicle(
     connectivity = connectivity,
 )
 
-internal fun VehicleEntity.asVehicleDetails() = VehicleDetails(
-    vehicle = asVehicle(),
+internal fun VehicleDetailsEntity.asVehicleDetails() = VehicleDetails(
+    vehicle = vehicle.asVehicle(),
     speedKmh = speedKmh,
     odometerKm = odometerKm,
     lastUpdated = lastUpdatedMillis?.let(Instant::ofEpochMilli),

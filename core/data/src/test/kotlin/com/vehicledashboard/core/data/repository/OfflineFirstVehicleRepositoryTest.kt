@@ -3,8 +3,8 @@ package com.vehicledashboard.core.data.repository
 import com.vehicledashboard.core.common.result.DataError
 import com.vehicledashboard.core.common.result.Result
 import com.vehicledashboard.core.database.dao.VehicleDao
+import com.vehicledashboard.core.database.model.VehicleDetailsEntity
 import com.vehicledashboard.core.database.model.VehicleEntity
-import com.vehicledashboard.core.database.model.VehicleSummaryEntity
 import com.vehicledashboard.core.network.VehicleNetworkDataSource
 import com.vehicledashboard.core.network.model.NetworkVehicle
 import kotlinx.coroutines.flow.Flow
@@ -87,35 +87,26 @@ private class FakeVehicleNetwork : VehicleNetworkDataSource {
 }
 
 private class FakeVehicleDao : VehicleDao {
-    private val saved = MutableStateFlow<Map<String, VehicleEntity>>(emptyMap())
+    private val vehicles = MutableStateFlow<Map<String, VehicleEntity>>(emptyMap())
+    private val details = MutableStateFlow<Map<String, VehicleDetailsEntity>>(emptyMap())
 
-    override fun getVehicles(): Flow<List<VehicleEntity>> = saved.map { it.values.toList() }
+    override fun getVehicles(): Flow<List<VehicleEntity>> = vehicles.map { it.values.toList() }
 
-    override fun getVehicleDetails(id: String): Flow<VehicleEntity?> =
-        saved.map { vehicles -> vehicles[id]?.takeIf { it.hasDetails } }
+    override fun getVehicleDetails(id: String): Flow<VehicleDetailsEntity?> = details.map { it[id] }
 
-    override suspend fun upsertVehicle(vehicle: VehicleEntity) {
-        saved.update { it + (vehicle.id to vehicle) }
+    override suspend fun upsertVehicles(vehicles: List<VehicleEntity>) {
+        this.vehicles.update { saved -> saved + vehicles.associateBy { it.id } }
     }
 
-    override suspend fun upsertSummaries(vehicles: List<VehicleSummaryEntity>) {
-        saved.update { saved -> saved + vehicles.associate { it.id to it.mergeInto(saved[it.id]) } }
+    override suspend fun upsertVehicleDetails(details: VehicleDetailsEntity) {
+        this.details.update { it + (details.vehicle.id to details) }
     }
 
     override suspend fun deleteVehiclesExcept(ids: List<String>) {
-        saved.update { it.filterKeys(ids::contains) }
+        vehicles.update { it.filterKeys(ids::contains) }
     }
 
-    private fun VehicleSummaryEntity.mergeInto(saved: VehicleEntity?) = VehicleEntity(
-        id = id,
-        name = name,
-        model = model,
-        batteryPercent = batteryPercent,
-        rangeKm = rangeKm,
-        connectivity = connectivity,
-        speedKmh = saved?.speedKmh,
-        odometerKm = saved?.odometerKm,
-        lastUpdatedMillis = saved?.lastUpdatedMillis,
-        hasDetails = saved?.hasDetails ?: false,
-    )
+    override suspend fun deleteVehicleDetailsExcept(ids: List<String>) {
+        details.update { it.filterKeys(ids::contains) }
+    }
 }
