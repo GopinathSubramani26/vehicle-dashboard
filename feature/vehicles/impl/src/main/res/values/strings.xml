@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_vehicles_impl_title">Vehicles</string>
+    <string name="feature_vehicles_impl_empty">There are no vehicles yet.</string>
+    <string name="feature_vehicles_impl_battery">Battery</string>
+    <string name="feature_vehicles_impl_range">Range</string>
+</resources>

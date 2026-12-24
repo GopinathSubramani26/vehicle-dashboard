@@ -16,8 +16,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.vehicledashboard.core.navigation.Navigator
 import com.vehicledashboard.feature.vehicledetails.api.navigation.VehicleDetailsNavKey
-import com.vehicledashboard.feature.vehicledetails.api.navigation.navigateToVehicleDetails
 import com.vehicledashboard.feature.vehicles.api.navigation.VehiclesNavKey
+import com.vehicledashboard.feature.vehicles.impl.navigation.vehiclesEntry
 
 @Composable
 fun VehicleDashboardApp() {
@@ -33,12 +33,7 @@ fun VehicleDashboardApp() {
                 rememberViewModelStoreNavEntryDecorator(),
             ),
             entryProvider = entryProvider {
-                entry<VehiclesNavKey> {
-                    PlaceholderScreen(
-                        text = "Open vehicle",
-                        onClick = { navigator.navigateToVehicleDetails("v-101") },
-                    )
-                }
+                vehiclesEntry(navigator)
                 entry<VehicleDetailsNavKey> { key ->
                     PlaceholderScreen(text = "Close ${key.vehicleId}", onClick = navigator::goBack)
                 }
@@ -47,7 +42,7 @@ fun VehicleDashboardApp() {
     }
 }
 
-// Stands in for the screens until the feature modules provide them.
+// Stands in for the details screen until its feature module provides it.
 @Composable
 private fun PlaceholderScreen(text: String, onClick: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

@@ -28,6 +28,7 @@ dependencies {
     implementation(projects.core.navigation)
     implementation(projects.feature.vehicledetails.api)
     implementation(projects.feature.vehicles.api)
+    implementation(projects.feature.vehicles.impl)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
