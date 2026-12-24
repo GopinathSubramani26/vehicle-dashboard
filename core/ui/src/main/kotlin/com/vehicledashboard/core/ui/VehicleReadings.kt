@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -41,10 +42,11 @@ fun Reading(label: String, value: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun ConnectivityLabel(status: ConnectivityStatus, modifier: Modifier = Modifier) {
-    val color = when (status) {
-        ConnectivityStatus.Online -> MaterialTheme.colorScheme.tertiary
-        ConnectivityStatus.Offline -> MaterialTheme.colorScheme.error
-        ConnectivityStatus.Unknown -> MaterialTheme.colorScheme.onSurfaceVariant
+    val colors = MaterialTheme.colorScheme
+    val (containerColor, contentColor) = when (status) {
+        ConnectivityStatus.Online -> colors.primaryContainer to colors.onPrimaryContainer
+        ConnectivityStatus.Offline -> colors.errorContainer to colors.onErrorContainer
+        ConnectivityStatus.Unknown -> colors.secondaryContainer to colors.onSecondaryContainer
     }
     val textRes = when (status) {
         ConnectivityStatus.Online -> R.string.core_ui_status_online
@@ -52,19 +54,21 @@ fun ConnectivityLabel(status: ConnectivityStatus, modifier: Modifier = Modifier)
         ConnectivityStatus.Unknown -> R.string.core_ui_status_unknown
     }
     Row(
-        modifier = modifier,
+        modifier = modifier
+            .background(containerColor, CircleShape)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             Modifier
-                .size(8.dp)
-                .background(color, CircleShape),
+                .size(6.dp)
+                .background(contentColor, CircleShape),
         )
         Text(
             text = stringResource(textRes),
-            style = MaterialTheme.typography.labelLarge,
-            color = color,
+            style = MaterialTheme.typography.labelMedium,
+            color = contentColor,
         )
     }
 }
