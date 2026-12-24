@@ -19,26 +19,23 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
 import com.vehicledashboard.core.designsystem.theme.VehicleDashboardTheme
 import com.vehicledashboard.core.model.ConnectivityStatus
 import com.vehicledashboard.core.model.Vehicle
 import com.vehicledashboard.core.ui.ConnectivityLabel
 import com.vehicledashboard.core.ui.LoadingState
 import com.vehicledashboard.core.ui.MessageState
+import com.vehicledashboard.core.ui.ObserveEffects
+import com.vehicledashboard.core.ui.Reading
 import com.vehicledashboard.core.ui.batteryText
 import com.vehicledashboard.core.ui.kilometersText
 import com.vehicledashboard.core.ui.messageRes
@@ -52,19 +49,12 @@ internal fun VehiclesScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-    val currentOnOpenVehicle by rememberUpdatedState(onOpenVehicle)
 
-    LaunchedEffect(viewModel, lifecycleOwner, resources) {
-        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            viewModel.effects.collect { effect ->
-                when (effect) {
-                    is VehiclesEffect.NavigateToDetails -> currentOnOpenVehicle(effect.vehicleId)
-                    // Launched, so that a visible message does not hold up the next effect.
-                    is VehiclesEffect.ShowRefreshError -> launch {
-                        snackbarHostState.showSnackbar(resources.getString(effect.error.messageRes))
-                    }
-                }
+    ObserveEffects(viewModel.effects) { effect ->
+        when (effect) {
+            is VehiclesEffect.NavigateToDetails -> onOpenVehicle(effect.vehicleId)
+            is VehiclesEffect.ShowRefreshError -> launch {
+                snackbarHostState.showSnackbar(resources.getString(effect.error.messageRes))
             }
         }
     }
@@ -151,29 +141,19 @@ private fun VehicleCard(vehicle: Vehicle, onClick: () -> Unit) {
                 }
                 ConnectivityLabel(vehicle.connectivity)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Reading(
                     label = stringResource(R.string.feature_vehicles_impl_battery),
                     value = batteryText(vehicle.batteryPercent),
+                    modifier = Modifier.weight(1f),
                 )
                 Reading(
                     label = stringResource(R.string.feature_vehicles_impl_range),
                     value = kilometersText(vehicle.rangeKm),
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun Reading(label: String, value: String) {
-    Column {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(text = value, style = MaterialTheme.typography.titleMedium)
     }
 }
 
