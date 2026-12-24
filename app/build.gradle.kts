@@ -24,7 +24,14 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.designsystem)
+    implementation(projects.core.navigation)
+    implementation(projects.feature.vehicledetails.api)
+    implementation(projects.feature.vehicles.api)
+
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.viewModel.navigation3)
+    implementation(libs.androidx.navigation3.ui)
 }
